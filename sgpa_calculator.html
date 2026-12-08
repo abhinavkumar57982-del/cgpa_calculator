@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGPA Calculator</title>
+<style>
+  :root {
+    --bg: #eef1f8;
+    --bg-gradient: radial-gradient(circle at 15% 10%, #e3e9ff 0%, transparent 45%),
+                   radial-gradient(circle at 90% 90%, #f0e6ff 0%, transparent 45%);
+    --card: #ffffff;
+    --text: #1a1f2e;
+    --text-soft: #4b5263;
+    --muted: #7c8394;
+    --border: #e6e9f0;
+    --border-soft: #f0f2f7;
+    --accent: #5b6ef5;
+    --accent-dark: #4353e0;
+    --accent-light: #eef0ff;
+    --accent-glow: rgba(91, 110, 245, 0.22);
+    --good: #10b981;
+    --good-soft: #ecfdf5;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 1px 2px rgba(20, 30, 60, 0.05);
+    --shadow: 0 1px 3px rgba(20, 30, 60, 0.06), 0 8px 24px -6px rgba(20, 30, 60, 0.08);
+    --shadow-lg: 0 2px 6px rgba(20, 30, 60, 0.06), 0 20px 40px -12px rgba(20, 30, 60, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.55;
+    padding: 36px 20px 56px;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1020px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand-mark {
+    width: 46px; height: 46px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 19px;
+    letter-spacing: -0.5px;
+    box-shadow: 0 6px 16px -4px var(--accent-glow);
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -.025em;
+    margin: 0;
+    line-height: 1.15;
+  }
+  header .tagline {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 2px 0 0;
+    max-width: 520px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 15px;
+    font-size: 12.5px;
+    font-weight: 550;
+    color: var(--text-soft);
+    box-shadow: var(--shadow-sm);
+  }
+  .pill .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  }
+
+  /* ---------- Layout ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px;
+    transition: box-shadow .25s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+
+  .card-head { margin-bottom: 18px; }
+  .card h2 {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0 0 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .count-badge {
+    font-size: 11.5px;
+    font-weight: 650;
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    padding: 2px 9px;
+    border-radius: 999px;
+    letter-spacing: 0;
+  }
+  .card .hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* ---------- Buttons ---------- */
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 22px;
+  }
+  .btn {
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 550;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-soft);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:hover {
+    background: #fafbff;
+    border-color: #d5dae6;
+    color: var(--text);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px -2px rgba(20, 30, 60, 0.1);
+  }
+  .btn:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent) 0%, #6d7ef7 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 12px -3px var(--accent-glow);
+  }
+  .btn.primary:hover {
+    background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+    box-shadow: 0 6px 16px -3px var(--accent-glow);
+  }
+
+  /* ---------- Course rows ---------- */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) 82px 100px 34px;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    transition: background .15s ease;
+  }
+  .row:hover { background: #fafbfe; }
+  .row:not(.headers):not(:last-child) {
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .headers {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 0 8px 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+    background: transparent !important;
+  }
+
+  input[type="text"], input[type="number"] {
+    font: inherit;
+    font-size: 14px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fbfcfe;
+    color: var(--text);
+    transition: all .15s ease;
+    box-shadow: inset 0 1px 2px rgba(20,30,60,0.02);
+  }
+  input[type="text"]:hover, input[type="number"]:hover {
+    border-color: #d5dae6;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3.5px var(--accent-glow);
+  }
+  input::placeholder { color: #b6bcc9; }
+
+  .remove {
+    border: none;
+    background: transparent;
+    color: #c5cad4;
+    font-size: 19px;
+    line-height: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s ease;
+  }
+  .remove:hover { background: var(--danger-soft); color: var(--danger); transform: scale(1.08); }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--muted);
+    font-size: 13.5px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    margin: 8px 0;
+  }
+
+  /* ---------- Grade scale ---------- */
+  .scale {
+    margin-top: 22px;
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #f8faff 0%, #f4f6fd 100%);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  .scale strong { color: var(--text); font-weight: 650; }
+  .scale-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 12px;
+  }
+  .scale-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .scale-row input {
+    width: 62px;
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  /* ---------- Summary ---------- */
+  .summary { position: sticky; top: 24px; }
+
+  .sgpa-wrap {
+    background: linear-gradient(135deg, #f4f6ff 0%, #eef1fe 100%);
+    border: 1px solid #e0e5ff;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin: 4px 0 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .sgpa-wrap::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(91,110,245,0.14) 0%, transparent 70%);
+  }
+  .sgpa-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--accent-dark);
+    margin: 0 0 4px;
+    opacity: .85;
+  }
+  .sgpa {
+    font-size: 42px;
+    font-weight: 780;
+    letter-spacing: -.035em;
+    color: var(--accent-dark);
+    line-height: 1.05;
+    position: relative;
+    z-index: 1;
+  }
+  .sgpa small {
+    font-size: 16px;
+    font-weight: 550;
+    color: var(--muted);
+    letter-spacing: 0;
+    margin-left: 2px;
+  }
+
+  .stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 2px;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 13.5px;
+  }
+  .stat:last-of-type { border-bottom: none; }
+  .stat span:first-child { color: var(--muted); font-weight: 500; }
+  .stat span:last-child {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .dist {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+    letter-spacing: .01em;
+  }
+
+  .status {
+    font-size: 12.5px;
+    color: var(--text-soft);
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    background: var(--good-soft);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--good);
+    line-height: 1.5;
+    transition: all .2s ease;
+  }
+  .status.warn {
+    background: #fff7ed;
+    border-left-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .export {
+    width: 100%;
+    margin-top: 16px;
+    justify-content: center;
+    padding: 11px;
+  }
+
+  /* ---------- Footer ---------- */
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 32px 0 0;
+    line-height: 1.6;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 780px) {
+    .grid { grid-template-columns: 1fr; gap: 18px; }
+    .summary { position: static; }
+    .row, .headers { grid-template-columns: minmax(0, 1.4fr) 68px 86px 34px; gap: 6px; }
+    input[type="text"], input[type="number"] { padding: 8px 9px; font-size: 13.5px; }
+    .card { padding: 20px; }
+    body { padding: 24px 14px 40px; }
+    header h1 { font-size: 23px; }
+    .brand-mark { width: 40px; height: 40px; font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <h1>SGPA Calculator</h1>
+        <p class="tagline">Add courses, credits and expected marks — your estimate updates live with editable grade bands.</p>
+      </div>
+    </div>
+    <div class="pill"><span class="dot"></span></div>
+  </header>
+
+  <div class="grid">
+    <!-- Left: courses -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Your courses <span class="count-badge" id="countBadge">0</span></h2>
+        <p class="hint">Enter course name, credit value and expected marks (0–100).</p>
+      </div>
+
+      <div class="buttons">
+        <button class="btn primary" id="add">＋ Add course</button>
+        <button class="btn" id="sample">Load sample</button>
+        <button class="btn" id="clear">Clear all</button>
+      </div>
+
+      <div class="row headers">
+        <span>Course</span><span>Credits</span><span>Marks</span><span></span>
+      </div>
+      <div id="courses"></div>
+
+      <div class="scale">
+        <strong>Grade scale:</strong> S ≥ 86 (10) · A ≥ 76 (9) · B ≥ 66 (8) · C ≥ 56 (7) · D ≥ 46 (6) · E ≥ 40 (5) · F &lt; 40 (0)
+        <div class="scale-row">
+          <label>S starts <input id="sCut" type="number" min="0" max="100" value="86"></label>
+          <label>A starts <input id="aCut" type="number" min="0" max="100" value="76"></label>
+          <label>B starts <input id="bCut" type="number" min="0" max="100" value="66"></label>
+          <label>C starts <input id="cCut" type="number" min="0" max="100" value="56"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: result -->
+    <aside class="card summary">
+      <div class="card-head">
+        <h2>Estimated result</h2>
+        <p class="hint">Credit-weighted grade point average</p>
+      </div>
+
+      <div class="sgpa-wrap">
+        <p class="sgpa-label">Your SGPA</p>
+        <div class="sgpa" id="sgpa">— <small>/ 10</small></div>
+      </div>
+
+      <div class="stat"><span>Total courses</span><span id="count">0</span></div>
+      <div class="stat"><span>Total credits</span><span id="credits">0</span></div>
+      <div class="stat"><span>Weighted points</span><span id="points">0</span></div>
+      <div class="stat"><span>Grade distribution</span><span id="dist" class="dist">—</span></div>
+
+      <p class="status warn" id="status">Add at least one course with valid credits and marks.</p>
+
+      <button class="btn export" id="export">⬇ Download CSV</button>
+    </aside>
+  </div>
+
+  <p class="footer-note">
+    SGPA = Σ(Credits × Grade Point) ÷ Σ(Credits). Confirm official cutoffs with your institute.
+  </p>
+</div>
+
+<script>
+  const root = document.getElementById('courses');
+  let rows = [];
+
+  function grade(mark) {
+    const s = +sCut.value, a = +aCut.value, b = +bCut.value, c = +cCut.value;
+    if (mark >= s) return ['S', 10];
+    if (mark >= a) return ['A', 9];
+    if (mark >= b) return ['B', 8];
+    if (mark >= c) return ['C', 7];
+    if (mark >= 46) return ['D', 6];
+    if (mark >= 40) return ['E', 5];
+    return ['F', 0];
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function add(name = '', credit = 3, marks = 75) {
+    rows.push({ id: Math.random().toString(36).slice(2), name, credit, marks });
+    render();
+  }
+
+  function render() {
+    root.innerHTML = '';
+    if (rows.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'No courses yet — click “Add course” to get started.';
+      root.append(empty);
+    }
+    rows.forEach(r => {
+      const el = document.createElement('div');
+      el.className = 'row';
+      el.innerHTML = `
+        <input type="text" aria-label="Course name" placeholder="Course name" value="${esc(r.name)}" data-k="name">
+        <input type="number" aria-label="Credits" min="0.5" step="0.5" value="${r.credit}" data-k="credit">
+        <input type="number" aria-label="Marks" min="0" max="100" value="${r.marks}" data-k="marks">
+        <button class="remove" title="Remove course" aria-label="Remove course">×</button>
+      `;
+      el.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          r[inp.dataset.k] = inp.dataset.k === 'name' ? inp.value : Number(inp.value);
+          calc();
+        });
+      });
+      el.querySelector('button').onclick = () => {
+        rows = rows.filter(x => x.id !== r.id);
+        render();
+      };
+      root.append(el);
+    });
+    calc();
+  }
+
+  function calc() {
+    let total = 0, pts = 0;
+    const dist = {};
+    rows.forEach(r => {
+      const cr = Number(r.credit), m = Number(r.marks);
+      if (cr > 0 && m >= 0 && m <= 100 && Number.isFinite(m)) {
+        const [g, p] = grade(m);
+        total += cr;
+        pts += cr * p;
+        dist[g] = (dist[g] || 0) + 1;
+      }
+    });
+    const val = total ? pts / total : null;
+    document.getElementById('sgpa').innerHTML = val === null
+      ? '— <small>/ 10</small>'
+      : val.toFixed(2) + ' <small>/ 10</small>';
+    document.getElementById('count').textContent = rows.length;
+    document.getElementById('countBadge').textContent = rows.length;
+    document.getElementById('credits').textContent = total.toFixed(2).replace(/\.00$/, '');
+    document.getElementById('points').textContent = pts.toFixed(2).replace(/\.00$/, '');
+    document.getElementById('dist').textContent =
+      Object.entries(dist).map(([g, n]) => g + ': ' + n).join(' · ') || '—';
+
+    const statusEl = document.getElementById('status');
+    if (total > 0) {
+      statusEl.textContent = 'Calculated from ' + total + ' valid credits.';
+      statusEl.classList.remove('warn');
+    } else {
+      statusEl.textContent = 'Add at least one course with valid credits and marks.';
+      statusEl.classList.add('warn');
+    }
+  }
+
+  ['sCut','aCut','bCut','cCut'].forEach(id =>
+    document.getElementById(id).addEventListener('input', calc)
+  );
+
+  document.getElementById('add').onclick = () => add();
+  document.getElementById('clear').onclick = () => { rows = []; render(); };
+  document.getElementById('sample').onclick = () => {
+    rows = [];
+    [['DAA',4,60],['DAA Lab',1,80],['COA',4,86],['COA Lab',1,86],
+     ['Basic Electronics',3,76],['Electronics Lab',1,86],['Biology',3,77],['Maths',3,95]]
+      .forEach(x => add(...x));
+  };
+
+  document.getElementById('export').onclick = () => {
+    const csv = 'Course,Credits,Expected Marks,Grade,Grade Point\n' +
+      rows.map(r => {
+        const [g, p] = grade(Number(r.marks));
+        return [r.name, r.credit, r.marks, g, p]
+          .map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',');
+      }).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sgpa-estimate.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  add('Course 1', 3, 75);
+  add('Course 2', 4, 82);
+  add('Lab', 1, 90);
+</script>
+</body>
+</html>
